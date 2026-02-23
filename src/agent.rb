@@ -1,4 +1,5 @@
 require "ruby_llm"
+require "rainbow"
 require_relative "memory"
 require_relative "tools/read_file"
 require_relative "tools/list_files"
@@ -37,7 +38,7 @@ class Agent
       break if user_input == "exit"
 
       response = @chat.ask user_input do |chunk|
-        print chunk.content
+        print Rainbow(chunk.content).italic
       end
       puts ""
     end
