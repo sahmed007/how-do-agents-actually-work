@@ -10,6 +10,7 @@ require_relative "tools/recall"
 require_relative "tools/make_plan"
 require_relative "tools/view_plan"
 require_relative "tools/update_step"
+require_relative "tools/reflect"
 
 class Agent
   def initialize
@@ -18,15 +19,18 @@ class Agent
     @chat.with_tools(
       Tools::ReadFile, Tools::ListFiles, Tools::EditFile, Tools::RunShellCommand,
       Tools::Remember.new(@memory), Tools::Recall.new(@memory),
-      Tools::MakePlan, Tools::ViewPlan, Tools::UpdateStep
+      Tools::MakePlan, Tools::ViewPlan, Tools::UpdateStep,
+      Tools::Reflect
     )
     @chat.with_instructions <<~PROMPT
       You are a coding agent. Follow this workflow:
 
       1. Before starting any task, use Recall to check what you already know.
       2. For complex tasks, use MakePlan to break them into small steps.
-      3. Work through each step one at a time. After each step, use UpdateStep to mark it complete or failed.
-      4. After completing a task, use Remember to store what you learned.
+      3. Execute each step one at a time.
+      4. After each action, verify the result deterministically (e.g., read the file back, check if it exists). Then call Reflect with the objective success/failure.
+      5. If Reflect shows success, use UpdateStep to mark it complete. If failed, follow the next_action suggestion or revise the plan.
+      6. After completing all steps, use Remember to store what you learned.
     PROMPT
   end
 
